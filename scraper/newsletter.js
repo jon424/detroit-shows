@@ -52,9 +52,13 @@ function formatTime(time24) {
 }
 
 async function getWeekEvents() {
-  const today = new Date();
-  const monday = new Date(today);
-  monday.setDate(today.getDate() + ((1 - today.getDay() + 7) % 7 || 7));
+  // Use Eastern Time to determine "today" since the newsletter
+  // sends Sunday evening ET, which is already Monday in UTC
+  const etNow = new Date(new Date().toLocaleString("en-US", { timeZone: "America/New_York" }));
+  const day = etNow.getDay(); // 0 = Sunday
+  const daysUntilMonday = day === 0 ? 1 : (8 - day) % 7 || 7;
+  const monday = new Date(etNow);
+  monday.setDate(etNow.getDate() + daysUntilMonday);
   const sunday = new Date(monday);
   sunday.setDate(monday.getDate() + 6);
 
