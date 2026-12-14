@@ -55,10 +55,11 @@ async function getWeekEvents() {
   // Use Eastern Time to determine "today" since the newsletter
   // sends Sunday evening ET, which is already Monday in UTC
   const etNow = new Date(new Date().toLocaleString("en-US", { timeZone: "America/New_York" }));
-  const day = etNow.getDay(); // 0 = Sunday
-  const daysUntilMonday = day === 0 ? 1 : (8 - day) % 7 || 7;
+  const day = etNow.getDay(); // 0 = Sunday, 1 = Monday, ...
+  // Sunday: use tomorrow (Monday). Mon-Sat: use this week's Monday.
+  const daysSinceMonday = day === 0 ? -1 : day - 1;
   const monday = new Date(etNow);
-  monday.setDate(etNow.getDate() + daysUntilMonday);
+  monday.setDate(etNow.getDate() - daysSinceMonday);
   const sunday = new Date(monday);
   sunday.setDate(monday.getDate() + 6);
 
